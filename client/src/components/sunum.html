@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İşe Alım ve Aday Değerlendirme Sistemi</title>
+    <style>
+        :root {
+            --primary: #3b82f6; /* Modern kurumsal mavi */
+            --secondary: #8b5cf6; /* Fütüristik mor detay */
+            --bg-dark: #0f172a;
+            --text-light: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+        }
+
+        /* Glassmorphism Sunum Konteyneri */
+        .presentation-container {
+            width: 85vw;
+            height: 80vh;
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 60px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-in-out, transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            transform: translateY(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        h1, h2 {
+            font-weight: 300;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        h1 { font-size: 3.5rem; }
+        h2 { font-size: 2.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; display: inline-block;}
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 400;
+            margin-bottom: 40px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #cbd5e1;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .highlight {
+            color: #38bdf8;
+            font-weight: 500;
+        }
+
+        /* Navigasyon Butonları */
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        button:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* Teknolojiler Grid */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .tech-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        
+        <!-- Slayt 1: Kapak -->
+        <div class="slide active">
+            <h1>İşe Alım ve Aday Değerlendirme Sistemi</h1>
+            <div class="subtitle">Modern Mimarilerle Otomatize Edilmiş İK Çözümleri</div>
+            <p style="margin-top: auto; font-size: 1rem; color: #94a3b8;">Hazırlayan: <span class="highlight">Nisanur Yüksekyayla</span><br>Bilgisayar Mühendisliği</p>
+        </div>
+
+        <!-- Slayt 2: Ben Kimim -->
+        <div class="slide">
+            <h2>Ben Kimim?</h2>
+            <div class="subtitle">İlgi Alanlarım ve Vizyonum</div>
+            <p>Yazılım geliştirme, modern backend teknolojileri ve yapay zeka uygulamalarına ilgi duyuyorum. Yeni teknolojileri araştırmayı, projelerimde deneyerek öğrenmeyi ve veri odaklı çözümler üretmeyi seviyorum.</p>
+            <p>Özellikle arka yüz sistemleri ile kurumsal süreçleri entegre ederek, verimlilik sağlayan yenilikçi projeler geliştirmeye odaklanıyorum.</p>
+        </div>
+
+        <!-- Slayt 3: Önceki Projeler -->
+        <div class="slide">
+            <h2>Önceki Projelerim: Koru</h2>
+            <div class="subtitle">Fikirden Ürüne Dönüşüm Serüveni</div>
+            <p>Özellikle kadınların ve çocukların acil durumlarda kendilerini güvende hissetmelerini ve tek tıkla hızlıca yardım çağırabilmelerini amaçlayan bir mobil güvenlik uygulaması <span class="highlight">prototipiydi</span>.</p>
+            <p>Bu projede <span class="highlight">proje yöneticisi</span> olarak süreçleri uçtan uca koordine ederken, uygulamanın ön yüz ve arka yüz mimarilerinin kurgulanmasına da teknik düzeyde destek verdim.</p>
+            <p>Orada edindiğim ürün geliştirme ve süreç yönetimi tecrübesini, bugün sizlere detaylarını aktaracağım ana projemin temellerine taşıdım.</p>
+        </div>
+
+        <!-- Slayt 4: Güncel Proje (Tech Stack) -->
+        <div class="slide">
+            <h2>Proje Kapsamı ve Teknolojiler</h2>
+            <div class="subtitle">Kurumsal İK Yönetim Platformu Mimarisi</div>
+            <p>Tek bir merkezden yönetilen, güvenli, hızlı ve otomatize edilmiş web tabanlı bir İK ve başvuru yönetim platformu inşa ettik.</p>
+            
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <h3 style="color: #61dafb; margin-bottom: 10px;">Frontend</h3>
+                    <p style="font-size: 1rem; margin:0;">React & Tailwind CSS</p>
+                </div>
+                <div class="tech-card">
+                    <h3 style="color: #a855f7; margin-bottom: 10px;">Backend</h3>
+                    <p style="font-size: 1rem; margin:0;">C# .NET Core Web API</p>
+                </div>
+                <div class="tech-card">
+                    <h3 style="color: #3b82f6; margin-bottom: 10px;">Veritabanı</h3>
+                    <p style="font-size: 1rem; margin:0;">PostgreSQL & EF Core</p>
+                </div>
+                <div class="tech-card">
+                    <h3 style="color: #34d399; margin-bottom: 10px;">Entegrasyon</h3>
+                    <p style="font-size: 1rem; margin:0;">Google Calendar API</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kontroller -->
+        <div class="controls">
+            <button onclick="prevSlide()">Geri</button>
+            <button onclick="nextSlide()">İleri</button>
+        </div>
+
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+            // Progress bar güncellemesi
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        // Klavye ok tuşları ile kontrol
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+        });
+
+        // İlk yüklemede progress bar'ı ayarla
+        updateSlide();
+    </script>
+</body>
+</html>

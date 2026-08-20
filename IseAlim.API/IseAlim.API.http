@@ -1,0 +1,6 @@
+@IseAlim.API_HostAddress = http://localhost:5004
+
+GET {{IseAlim.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

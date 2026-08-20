@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İşe Alım Portalı - Proje Sunumu</title>
+    <!-- Reveal.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/night.min.css" id="theme">
+    <style>
+        .reveal h2, .reveal h3 {
+            text-transform: none;
+            color: #4CAF50;
+            font-size: 1.6em;
+        }
+        .reveal section img {
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            margin-top: 10px;
+        }
+        .reveal p, .reveal li {
+            font-size: 0.7em;
+            text-align: left;
+        }
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .text-col {
+            flex: 1.2;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+        .img-col {
+            flex: 1;
+            text-align: center;
+        }
+        .highlight { color: #4CAF50; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Kapak -->
+            <section>
+                <h2>🚀 Yeni Nesil İşe Alım Portalı</h2>
+                <h3>Yapay Zeka Destekli Uçtan Uca İK Yönetimi</h3>
+                <br>
+                <p style="text-align:center; font-size:1em;">Modern, Güvenli ve Otonom Mülakat Süreçleri</p>
+                <p style="text-align:center; font-size: 0.6em; color: gray;">Sunumu yön tuşlarıyla veya tıklayarak ilerletebilirsiniz.</p>
+            </section>
+
+            <!-- Amaç ve Teknolojiler -->
+            <section>
+                <h2>📌 Projenin Amacı ve Teknolojiler</h2>
+                <div class="container" style="flex-direction: column;">
+                    <p style="font-size: 0.9em; text-align: center;"><strong>Amacımız:</strong> İşe alım süreçlerini dijitalleştirmek, adaylara modern bir portal sunmak ve İK departmanının yükünü <span class="highlight">Yapay Zeka (AI)</span> otomasyonlarıyla sıfıra indirmek.</p>
+                    <ul style="font-size: 0.9em; margin-top: 20px;">
+                        <li><span class="highlight">Frontend:</span> React.js, Vite, TailwindCSS (Single Page Application)</li>
+                        <li><span class="highlight">Backend:</span> .NET 8 (ASP.NET Core Web API), Clean Architecture</li>
+                        <li><span class="highlight">Veritabanı:</span> PostgreSQL, Entity Framework Core (ORM)</li>
+                        <li><span class="highlight">Güvenlik:</span> JWT, AES-256 Şifreleme, Role-Based Access</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Güvenlik ve 2FA -->
+            <section>
+                <h2>🔒 İleri Düzey Güvenlik (KVKK & 2FA)</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <ul>
+                            <li><strong>Parola & Veri Güvenliği:</strong> Parolalar hashlenir. KVKK gereği Cep Telefonu ve E-posta gibi hassas veriler veritabanına <span class="highlight">AES-256</span> ile şifrelenerek kaydedilir.</li>
+                            <li><strong>Çift Aşamalı Doğrulama:</strong> İK yöneticileri sisteme girerken mail adreslerine gönderilen dinamik doğrulama kodunu girmek zorundadır.</li>
+                        </ul>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786529789600.png" alt="2FA Mail">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Yönetim Paneli -->
+            <section>
+                <h2>📊 İK Yönetici Paneli & Profil</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <ul>
+                            <li>Tüm başvurular, mülakatlar ve yetkiler tek merkezden yönetilir.</li>
+                            <li>Modern profil sayfasından yönetici ayarları ve parola değişikliği güvenli bir şekilde sağlanır.</li>
+                        </ul>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786888901984.png" alt="Profil">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dinamik İlan Yönetimi 1 -->
+            <section>
+                <h2>📝 Dinamik İlan Açma</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <p>Kullanıcı dostu formlar sayesinde yöneticiler yeni ilanları saniyeler içinde oluşturur.</p>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786522991303.png" alt="Yeni İlan">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dinamik İlan Yönetimi 2 -->
+            <section>
+                <h2>✏️ Anlık İlan Düzenleme</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <p>Sayfa değiştirmeden, tamamen modal (pop-up) pencereler üzerinden departman, lokasyon ve limit gibi bilgiler anlık güncellenir.</p>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786522975194.png" alt="İlan Düzenleme">
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Ön Eleme -->
+            <section>
+                <h2>🤖 Yapay Zeka ile CV Ön Eleme</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <ul>
+                            <li><strong>Google Gemini API</strong> entegrasyonu sayesinde CV'ler manuel okunmaz.</li>
+                            <li>Sistem adayın CV'si ile ilan gereksinimlerini eşleştirerek <span class="highlight">Uygun/Uygun Değil</span> kararı verir.</li>
+                        </ul>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786522690070.png" alt="Ön Eleme">
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Mülakat Atama -->
+            <section>
+                <h2>💬 AI Mülakat Sorusu Atama</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <p>Ön elemeyi geçen adaylara sistem tarafından tamamen adayın profiline özgü, zorlayıcı teknik ve soft-skill mülakat soruları üretilip iletilir.</p>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786522879544.png" alt="Mülakat Atama">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Anti Cheat -->
+            <section>
+                <h2>🛡️ Güvenli AI Mülakat (Anti-Cheat)</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <ul>
+                            <li>Aday mülakat sırasında sekmeler arası geçiş yaparsa veya kopya çekmeye çalışırsa sistem anında tespit eder.</li>
+                            <li>Hile durumunda mülakat geçersiz sayılır ve güvenlik uyarısı verilir. Gerçekçi bir mülakat ortamı sağlanır.</li>
+                        </ul>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786529746325.png" alt="Anti Cheat">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mülakat Raporu -->
+            <section>
+                <h2>📈 Otomatik Değerlendirme & Skorlama</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <p>Adayın verdiği cevaplar yapay zeka tarafından analiz edilir. İK Uzmanına adayın performansıyla ilgili detaylı <span class="highlight">Değerlendirme Özeti</span> ve <span class="highlight">100 üzerinden Skor</span> sunulur.</p>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786522947235.png" alt="Mülakat Raporu">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Google Calendar ve Mail -->
+            <section>
+                <h2>📅 Tam Otomatik Google Takvim & Meet (1/2)</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <p>İşe alım uzmanı mülakat planladığında, sistem adaya otomatik olarak profesyonel bir <strong>Davet E-postası</strong> ve katılım linki gönderir.</p>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786529813583.png" alt="Davet Mail">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Google Calendar ve Meet 2 -->
+            <section>
+                <h2>📅 Tam Otomatik Google Takvim & Meet (2/2)</h2>
+                <div class="container">
+                    <div class="text-col">
+                        <p>Aynı anda <strong>Google Service Account</strong> kullanılarak şirket takvimine etkinlik işlenir ve benzersiz bir <strong>Google Meet</strong> odası oluşturulur.</p>
+                    </div>
+                    <div class="img-col">
+                        <img src="C:/Users/HP/.gemini/antigravity/brain/afe9bb4b-bf2a-4b3b-baa2-52db9a5f518a/.user_uploaded/media_1786529868735.png" alt="Google Takvim">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Teşekkür -->
+            <section>
+                <h2>Teşekkürler! 🎉</h2>
+                <p>Yeni Nesil İşe Alım Portalı</p>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Reveal.js JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+    <script>
+        Reveal.initialize({
+            controls: true,
+            progress: true,
+            center: true,
+            hash: true,
+            transition: 'slide'
+        });
+    </script>
+</body>
+</html>
