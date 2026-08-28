@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace IseAlim.API.Models
@@ -20,5 +20,8 @@ namespace IseAlim.API.Models
         public DateTime YuklemeTarihi { get; set; } = DateTime.UtcNow;
 
         public bool VarsayilanMi { get; set; } = false; // Tekte başvuru için seçili olan CV
+
+        // Arama (Search) ve Yapay Zeka (AI) için PDF içinden çıkarılmış metin
+        public string? CvMetni { get; set; } 
     }
 }

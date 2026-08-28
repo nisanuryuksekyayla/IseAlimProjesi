@@ -33,6 +33,9 @@ namespace IseAlim.API.Migrations
                     b.Property<int>("AdayKullaniciId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("CvMetni")
+                        .HasColumnType("text");
+
                     b.Property<string>("DosyaAdi")
                         .IsRequired()
                         .HasColumnType("text");
@@ -172,6 +175,12 @@ namespace IseAlim.API.Migrations
                     b.Property<DateTime>("BasvuruTarihi")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("CvPuan")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CvText")
+                        .HasColumnType("text");
+
                     b.Property<string>("CvYolu")
                         .IsRequired()
                         .HasColumnType("text");
@@ -300,6 +309,9 @@ namespace IseAlim.API.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<long?>("ResponseTimeMs")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("StatusCode")
                         .HasColumnType("integer");
 
@@ -336,6 +348,38 @@ namespace IseAlim.API.Migrations
                     b.ToTable("Yoneticiler", "backoffice");
                 });
 
+            modelBuilder.Entity("IseAlim.API.Models.YoneticiNotu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdminAdSoyad")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("AdminId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("BasvuruId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("NotMetni")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BasvuruId");
+
+                    b.ToTable("YoneticiNotlari", "user_bilgiler");
+                });
+
             modelBuilder.Entity("IseAlim.API.Models.Basvurular", b =>
                 {
                     b.HasOne("IseAlim.API.Models.Adaylar", null)
@@ -349,6 +393,17 @@ namespace IseAlim.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Ilan");
+                });
+
+            modelBuilder.Entity("IseAlim.API.Models.YoneticiNotu", b =>
+                {
+                    b.HasOne("IseAlim.API.Models.Basvurular", "Basvuru")
+                        .WithMany()
+                        .HasForeignKey("BasvuruId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Basvuru");
                 });
 
             modelBuilder.Entity("IseAlim.API.Models.Adaylar", b =>

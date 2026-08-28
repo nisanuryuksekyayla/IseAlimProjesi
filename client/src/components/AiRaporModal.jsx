@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 const AiRaporModal = ({ aiSonuc, aiYukleniyor, onClose, adSoyad }) => {
     if (!aiSonuc && !aiYukleniyor) return null;

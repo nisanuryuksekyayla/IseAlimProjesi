@@ -36,6 +36,10 @@ namespace IseAlim.API.Models
 
         public string? AiOnElemeRaporu { get; set; } = string.Empty; // AI CV Ön eleme metni
         public bool? AiOnElemeUygunMu { get; set; } // CV İlana uygun mu?
+        public int? CvPuan { get; set; }
+
+        // Extracted PDF text for searching
+        public string? CvText { get; set; } = string.Empty;
 
         // Sadece BİR TANE ilişki tanımlıyoruz ve tipi "Ilanlar" yapıyoruz
         [ValidateNever]

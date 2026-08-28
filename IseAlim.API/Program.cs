@@ -29,7 +29,10 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
     });
 builder.Services.AddHttpClient<ZoomService>();
-builder.Services.AddHttpClient<GeminiAiService>();
+builder.Services.AddHttpClient<GeminiAiService>(client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(5);
+});
 
 builder.Services.AddScoped<GoogleCalendarService>();
 builder.Services.AddTransient<IseAlim.API.Helpers.IEmailService, IseAlim.API.Helpers.EmailService>();
@@ -70,7 +73,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 app.UseCors("AllowReactApp"); 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 
 // CORS middleware’sini HTTPS yönlendirmeden sonra, statik dosyalar ve ana middleware’ler öncesi ekliyoruz.
@@ -97,3 +100,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+

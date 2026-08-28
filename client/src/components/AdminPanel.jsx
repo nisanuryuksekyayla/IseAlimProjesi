@@ -24,7 +24,7 @@ const AdminPanel = () => {
     const ilanlariGetir = async () => {
         try {
             const token = localStorage.getItem('adminToken');
-            const response = await axios.get('https://localhost:7198/api/ilanlar', {
+            const response = await axios.get('http://localhost:5004/api/ilanlar', {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -44,7 +44,7 @@ const AdminPanel = () => {
         e.preventDefault();
         try {
             const token = localStorage.getItem('adminToken');
-            await axios.post('https://localhost:7198/api/ilanlar', yeniIlan, {
+            await axios.post('http://localhost:5004/api/ilanlar', yeniIlan, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }

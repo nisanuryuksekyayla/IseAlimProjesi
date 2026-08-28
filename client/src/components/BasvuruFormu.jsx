@@ -19,7 +19,7 @@ const BasvuruFormu = ({ ilan, kapatModal }) => {
       const formData = new FormData();
       formData.append('dosya', dosya);
 
-      const dosyaResponse = await fetch('https://localhost:7198/api/Dosya/cv-yukle', {
+      const dosyaResponse = await fetch('http://localhost:5004/api/Dosya/cv-yukle', {
         method: 'POST',
         body: formData,
       });
@@ -40,7 +40,7 @@ const BasvuruFormu = ({ ilan, kapatModal }) => {
         cvYolu: yuklenenDosyaYolu
       };
 
-      const basvuruResponse = await fetch('https://localhost:7198/api/Basvurular', {
+      const basvuruResponse = await fetch('http://localhost:5004/api/Basvurular', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

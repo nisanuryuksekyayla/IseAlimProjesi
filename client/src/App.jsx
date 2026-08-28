@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AnaSayfa from './components/AnaSayfa';
 import AdayEkrani from './components/AdayEkrani';

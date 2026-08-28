@@ -91,7 +91,7 @@ const AdminKayit = () => {
                                 value={form.sifre}
                                 onChange={handleChange}
                                 className="appearance-none block w-full px-4 py-3 bg-white text-gray-900 border border-gray-300 rounded-xl placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-colors"
-                                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                                placeholder="••••••••"
                                 required
                             />
                         </div>

@@ -1,4 +1,4 @@
-using IseAlim.API.Models;
+﻿using IseAlim.API.Models;
 using Microsoft.AspNetCore.Http;
 using System;
 using System.Diagnostics;
@@ -24,7 +24,6 @@ namespace IseAlim.API.Middlewares
                 await _next(context);
                 sw.Stop();
                 
-                // Do not log OPTIONS, Swagger or systemlog itself
                 var path = context.Request.Path.Value?.ToLower();
                 if (context.Request.Method == "OPTIONS" || 
                     (path != null && (path.Contains("swagger") || path.Contains("/api/systemlog"))))
@@ -32,7 +31,6 @@ namespace IseAlim.API.Middlewares
                     return;
                 }
 
-                // Log response
                 var statusCode = context.Response.StatusCode;
                 var level = "Information";
                 var actionStr = "Processed request successfully";
@@ -54,7 +52,8 @@ namespace IseAlim.API.Middlewares
                     HttpMethod = context.Request.Method,
                     StatusCode = statusCode,
                     Message = $"[SYS] {actionStr}. HTTP {statusCode} ({sw.ElapsedMilliseconds}ms) -> {context.Request.Path}",
-                    Timestamp = DateTime.UtcNow
+                    Timestamp = DateTime.UtcNow,
+                    ResponseTimeMs = sw.ElapsedMilliseconds
                 };
 
                 dbContext.SystemLogs.Add(log);
@@ -71,7 +70,8 @@ namespace IseAlim.API.Middlewares
                     StatusCode = 500,
                     Message = $"[CRITICAL_FAILURE] Unhandled exception in {context.Request.Path}: {ex.Message} (Took {sw.ElapsedMilliseconds}ms)",
                     Exception = ex.StackTrace,
-                    Timestamp = DateTime.UtcNow
+                    Timestamp = DateTime.UtcNow,
+                    ResponseTimeMs = sw.ElapsedMilliseconds
                 };
 
                 dbContext.SystemLogs.Add(log);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
 import AdayAuthModal from './AdayAuthModal';
@@ -206,7 +206,7 @@ const AdayEkrani = () => {
         formData.append('cvDosyasi', misafirForm.cvDosyasi);
 
         try {
-            const response = await fetch('https://localhost:7198/api/Basvurular/misafir', {
+            const response = await fetch('http://localhost:5004/api/Basvurular/misafir', {
                 method: 'POST',
                 body: formData
             });

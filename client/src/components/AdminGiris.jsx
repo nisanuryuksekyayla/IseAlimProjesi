@@ -66,6 +66,16 @@ const AdminGiris = () => {
             });
 
             localStorage.setItem('adminToken', response.data.token);
+            try {
+                let adminIsim = "Yönetici";
+                if (eposta.toLowerCase().includes('yuksekyaylanisanur')) {
+                    adminIsim = "Nisanur Yüksekyayla";
+                } else {
+                    const epostaParts = eposta.split('@')[0].split('.');
+                    adminIsim = epostaParts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+                }
+                localStorage.setItem('adminAdSoyad', adminIsim);
+            } catch (e) {}
             navigate('/admin-panel', { replace: true }); 
         } catch (error) {
             if (error.response && typeof error.response.data === 'string') {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import api from '../api';
 
 const AiMulakatModal = ({ basvuru, onClose, onComplete }) => {

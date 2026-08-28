@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -12,7 +12,7 @@ namespace IseAlim.API.Models
         
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
         
-        public string Level { get; set; } = string.Empty; // "Information", "Warning", "Error"
+        public string Level { get; set; } = string.Empty;
         
         public string RequestPath { get; set; } = string.Empty;
         
@@ -23,5 +23,7 @@ namespace IseAlim.API.Models
         public string Message { get; set; } = string.Empty;
         
         public string? Exception { get; set; }
+        
+        public long? ResponseTimeMs { get; set; }
     }
 }

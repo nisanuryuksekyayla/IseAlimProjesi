@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
 import CvBuilder from './CvBuilder';
@@ -107,7 +107,7 @@ const AdayProfil = () => {
       
       const token = localStorage.getItem('adayToken') || localStorage.getItem('adminToken');
       
-      const response = await fetch('https://localhost:7198/api/AdayCv/yukle', {
+      const response = await fetch('http://localhost:5004/api/AdayCv/yukle', {
         method: 'POST',
         headers: {
           'Authorization': 'Bearer ' + token
@@ -330,7 +330,7 @@ const AdayProfil = () => {
                           <span className="bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full font-bold">Aktif CV</span>
                         )}
                         <a 
-                          href={`https://localhost:7198/${(cv.dosyaYolu || '').replace(/\\/g, '/')}`} 
+                          href={`http://localhost:5004/${(cv.dosyaYolu || '').replace(/\\/g, '/')}`} 
                           target="_blank" 
                           rel="noopener noreferrer"
                           className="text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 px-2 py-1.5 rounded-lg transition-colors text-sm font-bold flex items-center"

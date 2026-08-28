@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +8,8 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using IseAlim.API.Models;
+using UglyToad.PdfPig;
+using System.Text;
 
 namespace IseAlim.API.Controllers
 {
@@ -50,12 +52,35 @@ namespace IseAlim.API.Controllers
             // Eğer adayın hiç CV'si yoksa ilk yüklediği varsayılan olsun
             bool ilkMi = !await _context.AdayCvs.AnyAsync(c => c.AdayKullaniciId == adayId);
 
+            // PDF METNİ ÇIKARTMA (ARAMA VE AI İÇİN)
+            string pdfMetni = null;
+            if (dosya.FileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    using (var pdf = PdfDocument.Open(dosyaYolu))
+                    {
+                        var sb = new StringBuilder();
+                        foreach (var page in pdf.GetPages())
+                        {
+                            sb.AppendLine(page.Text);
+                        }
+                        pdfMetni = sb.ToString();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("PDF okuma hatası: " + ex.Message);
+                }
+            }
+
             var yeniCv = new AdayCv
             {
                 AdayKullaniciId = adayId,
                 DosyaAdi = dosya.FileName,
                 DosyaYolu = Path.Combine("Uploads", "Cvler", dosyaAdi),
-                VarsayilanMi = ilkMi
+                VarsayilanMi = ilkMi,
+                CvMetni = pdfMetni
             };
 
             _context.AdayCvs.Add(yeniCv);

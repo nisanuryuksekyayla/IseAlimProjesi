@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using IseAlim.API.Models;
 using IseAlim.API.Helpers;
@@ -18,6 +18,7 @@ namespace IseAlim.API
         public DbSet<AdayKullanici> AdayKullanicilar { get; set; }
         public DbSet<AdayCv> AdayCvs { get; set; }
         public DbSet<SystemLog> SystemLogs { get; set; }
+        public DbSet<YoneticiNotu> YoneticiNotlari { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

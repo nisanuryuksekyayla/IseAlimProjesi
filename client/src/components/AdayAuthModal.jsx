@@ -178,7 +178,7 @@ const AdayAuthModal = ({ isOpen, onClose, onLoginSuccess }) => {
               onChange={handleChange}
               required
               className="w-full bg-blue-50 text-gray-800 border border-blue-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+              placeholder="••••••••"
             />
           </div>
 

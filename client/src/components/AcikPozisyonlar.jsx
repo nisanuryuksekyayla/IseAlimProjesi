@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 
 // Backend API Base URL
-const API_URL = "https://localhost:7198/api";
+const API_URL = "http://localhost:5004/api";
 
 const AcikPozisyonlar = () => {
   const [secilenIlan, setSecilenIlan] = useState(null);

@@ -13,7 +13,7 @@ namespace IseAlim.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class YapayZekaController : ControllerBase
+    public partial class YapayZekaController : ControllerBase
     {
         private readonly IseAlimDbContext _context;
         private readonly GeminiAiService _aiService;
@@ -240,6 +240,7 @@ namespace IseAlim.API.Controllers
                 // Sonuçları kaydet
                 basvuru.AiOnElemeUygunMu = aiSonucu.UygunMu;
                 basvuru.AiOnElemeRaporu = aiSonucu.Rapor;
+                basvuru.CvPuan = aiSonucu.Puan;
 
                 await _context.SaveChangesAsync();
 
@@ -247,7 +248,8 @@ namespace IseAlim.API.Controllers
                 {
                     mesaj = "Ön eleme başarıyla tamamlandı.",
                     uygunMu = basvuru.AiOnElemeUygunMu,
-                    rapor = basvuru.AiOnElemeRaporu
+                    rapor = basvuru.AiOnElemeRaporu,
+                    puan = basvuru.CvPuan
                 });
             }
             catch (Exception ex)

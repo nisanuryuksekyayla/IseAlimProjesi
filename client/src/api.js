@@ -1,7 +1,9 @@
+import axios from 'axios';
+
 // Backend URL (Dışarıdan girilirse IP'yi, kendi bilgisayarından girilirse Localhost'u kullanır)
 const API_BASE_URL = window.location.hostname === 'localhost' 
-    ? 'https://localhost:7198/api' 
-    : 'http://192.168.225.47:5004/api';
+    ? 'http://localhost:5004/api' 
+    : 'http://localhost:5004/api';
 
 const api = axios.create({
     baseURL: API_BASE_URL
@@ -36,6 +38,7 @@ api.interceptors.response.use(
             localStorage.removeItem('adminToken');
             // Kullanıcıyı anasayfaya veya login'e yönlendirebiliriz
             if (window.location.pathname !== '/pozisyonlar') {
+                alert("Oturumunuz düştü (401). Lütfen tekrar giriş yapın. \nHata URL: " + error.config?.url);
                 window.location.href = '/pozisyonlar';
             }
         }

@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using UglyToad.PdfPig;
+using IseAlim.API.Services;
 using Microsoft.EntityFrameworkCore;
 using IseAlim.API.Models;
 using IseAlim.API.Helpers;
@@ -91,7 +93,7 @@ namespace IseAlim.API.Controllers
 
         [AllowAnonymous]
         [HttpPost("misafir")]
-        public async Task<IActionResult> PostMisafirBasvuru([FromForm] int ilanId, [FromForm] string adSoyad, [FromForm] string eposta, [FromForm] string telefon, IFormFile cvDosyasi, [FromServices] IEmailService emailService)
+        public async Task<IActionResult> PostMisafirBasvuru([FromForm] int ilanId, [FromForm] string adSoyad, [FromForm] string eposta, [FromForm] string telefon, IFormFile cvDosyasi, [FromServices] IEmailService emailService, [FromServices] GeminiAiService aiService)
         {
             // Daha önce aynı ilana bu e-posta ile başvurulmuş mu kontrolü
             var mevcutBasvuru = await _context.Basvurular
@@ -147,6 +149,45 @@ namespace IseAlim.API.Controllers
                 </div>
             ";
             try { await emailService.SendEmailAsync(eposta, konu, icerik); } catch { /* Mail hatası başvuru kaydını engellemesin */ }
+
+            // 🤖 CV Ön Eleme Yapay Zeka İşlemini Arka Planda Başlat (Kullanıcıyı Bekletmemek İçin)
+            if (!string.IsNullOrEmpty(basvuru.CvText))
+            {
+                var scopedFactory = HttpContext.RequestServices.GetRequiredService<IServiceScopeFactory>();
+                int basvuruId = basvuru.Id;
+                string baslik = ilan.Baslik;
+                string gereksinimler = ilan.Gereksinimler;
+                string cvTextToAnalyze = basvuru.CvText;
+
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        using (var scope = scopedFactory.CreateScope())
+                        {
+                            var scopedAiService = scope.ServiceProvider.GetRequiredService<GeminiAiService>();
+                            var scopedContext = scope.ServiceProvider.GetRequiredService<IseAlimDbContext>();
+
+                            // Burada text'i doğrudan veriyoruz (CvOnElemeYapAsync string alacak şekilde overload edilmeli ya da byte yerine text kullanmalıyız)
+                            // Fakat GeminiAiService.CvOnElemeYapAsync byte[] alıyordu. Biz CvText'i zaten Controller'da PdfPig ile çıkardık!
+                            var aiSonuc = await scopedAiService.CvOnElemeTextIleYapAsync(baslik, gereksinimler, cvTextToAnalyze);
+                            
+                            var dbBasvuru = await scopedContext.Basvurular.FindAsync(basvuruId);
+                            if (dbBasvuru != null)
+                            {
+                                dbBasvuru.CvPuan = aiSonuc.Puan;
+                                dbBasvuru.AiOnElemeUygunMu = aiSonuc.UygunMu;
+                                dbBasvuru.AiOnElemeRaporu = aiSonuc.Rapor;
+                                await scopedContext.SaveChangesAsync();
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("Arka plan AI analizi hatası: " + ex.Message);
+                    }
+                });
+            }
 
             return Ok(new
             {
@@ -406,7 +447,7 @@ namespace IseAlim.API.Controllers
         }
     }
 
-        public class MulakatTarihiDto
+    public class MulakatTarihiDto
     {
         public DateTime Tarih { get; set; }
     }

@@ -11,7 +11,7 @@ const AdminBasvurular = () => {
     const basvurulariGetir = async () => {
         try {
             const token = localStorage.getItem('adminToken');
-            const response = await axios.get('https://localhost:7198/api/basvurular', {
+            const response = await axios.get('http://localhost:5004/api/basvurular', {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
@@ -28,7 +28,7 @@ const AdminBasvurular = () => {
     const durumGuncelle = async (id, yeniDurum) => {
         try {
             const token = localStorage.getItem('adminToken');
-            await axios.put(`https://localhost:7198/api/basvurular/durum-guncelle/${id}`, JSON.stringify(yeniDurum), {
+            await axios.put(`http://localhost:5004/api/basvurular/durum-guncelle/${id}`, JSON.stringify(yeniDurum), {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
@@ -46,7 +46,7 @@ const AdminBasvurular = () => {
     const excelIndir = async () => {
         try {
             const token = localStorage.getItem('adminToken');
-            const response = await axios.get('https://localhost:7198/api/basvurular/excel-export', {
+            const response = await axios.get('http://localhost:5004/api/basvurular/excel-export', {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 },

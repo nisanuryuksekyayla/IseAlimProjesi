@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api'; 
 import AiRaporModal from './AiRaporModal';
+import YoneticiNotlariModal from './YoneticiNotlariModal';
+import AdayDetayDrawer from './AdayDetayDrawer';
+import ReferansCvModal from './ReferansCvModal';
 
 const BasvuruYonetimi = () => {
   const [acikMenuId, setAcikMenuId] = useState(null); 
@@ -22,6 +25,8 @@ const BasvuruYonetimi = () => {
   
   // MÜLAKAT (GOOGLE CALENDAR) STATE'LERİ
   const [mulakatModalAcik, setMulakatModalAcik] = useState(false);
+  const [notModalAcik, setNotModalAcik] = useState(false);
+  const [notAday, setNotAday] = useState(null);
   const [islemYapilanBasvuru, setIslemYapilanBasvuru] = useState(null);
   const [mulakatTarihi, setMulakatTarihi] = useState('');
   const [mulakatSaat, setMulakatSaat] = useState('');
@@ -32,6 +37,9 @@ const BasvuruYonetimi = () => {
   const [yeniLokasyon, setYeniLokasyon] = useState('');
   const [yeniLimit, setYeniLimit] = useState(2);
   const [yeniSonTarih, setYeniSonTarih] = useState('');
+  const [secilenAdayDetay, setSecilenAdayDetay] = useState(null);
+  const [referansModalAcik, setReferansModalAcik] = useState(false);
+  const [minimumPuan, setMinimumPuan] = useState(0);
   const [yeniAciklama, setYeniAciklama] = useState('');
   const [yeniResim, setYeniResim] = useState('');
   
@@ -93,6 +101,7 @@ const BasvuruYonetimi = () => {
       setProfilEposta(response.data.eposta);
       setProfilSicilNo(response.data.sicilNo);
     } catch (error) {
+      
       console.error("Profil verileri yüklenirken hata:", error);
     }
   };
@@ -109,6 +118,7 @@ const BasvuruYonetimi = () => {
       const basvurularRes = await api.get('/Basvurular');
       setBasvurular(Array.isArray(basvurularRes.data) ? basvurularRes.data : []);
     } catch (error) {
+      
       console.error("Veriler API'den çekilirken hata oluştu:", error);
       setTumIlanlarAdmin([]);
       setBasvurular([]);
@@ -149,6 +159,7 @@ const BasvuruYonetimi = () => {
       setProfilMevcutSifre('');
       setProfilYeniSifre('');
     } catch (error) {
+      
       setProfilHata(error.response?.data || "Şifre değiştirilemedi.");
     }
   };
@@ -160,6 +171,7 @@ const BasvuruYonetimi = () => {
         alert("Hesabınız silindi.");
         cikisYap();
       } catch (error) {
+      
         setProfilHata("Hesap silinirken bir hata oluştu.");
       }
     }
@@ -216,6 +228,7 @@ const BasvuruYonetimi = () => {
       setAiSonuc({ durum: 'Atandı', mesaj: response.data.mesaj });
       adminVerileriYukle();
     } catch (error) {
+      
       console.error("Yapay zeka mülakat atama hatası:", error);
       let errorMsg = error.response?.data?.mesaj || error.message;
       if (errorMsg.includes('quota') || errorMsg.includes('429')) {
@@ -229,12 +242,21 @@ const BasvuruYonetimi = () => {
 
   const aiOnElemeYap = async (basvuru) => {
     setAcikMenuId(null);
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = "<div style=\"position:fixed;top:20px;right:20px;background:#4f46e5;color:white;padding:15px;border-radius:8px;z-index:9999;box-shadow:0 4px 6px rgba(0,0,0,0.1);\">CV Ön Eleme başlatıldı, lütfen bekleyin... (Bu işlem 15-20 saniye sürebilir)</div>";
+    document.body.appendChild(tempDiv);
     try {
-      alert("CV Ön Eleme işlemi başlatıldı, lütfen bekleyin...");
       const response = await api.post(`/YapayZeka/on-eleme/${basvuru.id}`);
-      alert(response.data.mesaj + "\n" + (response.data.uygunMu ? "Durum: Uygun" : "Durum: Uygun Değil") + "\n\nRapor: " + response.data.rapor);
+      if(document.body.contains(tempDiv)) document.body.removeChild(tempDiv);
+      alert(
+        response.data.mesaj + "\n\n" + 
+        "Skor: " + (response.data.puan || "Bilinmiyor") + "/100\n" +
+        (response.data.uygunMu ? "Durum: Uygun" : "Durum: Uygun Değil") + "\n\n" +
+        "Rapor: " + response.data.rapor
+      );
       adminVerileriYukle();
     } catch (error) {
+      if(document.body.contains(tempDiv)) document.body.removeChild(tempDiv);
       console.error("Ön eleme hatası:", error);
       let errorMsg = error.response?.data?.mesaj || error.message;
       if (errorMsg.includes('quota') || errorMsg.includes('429')) {
@@ -275,6 +297,7 @@ const BasvuruYonetimi = () => {
       adminVerileriYukle(); 
       setAktifSekme('ilanYonetimi');
     } catch (error) {
+      
       console.error(error);
       alert("İlan kaydedilirken hata oluştu.");
     }
@@ -286,6 +309,7 @@ const BasvuruYonetimi = () => {
         await api.delete(`/Ilanlar/${id}`);
         adminVerileriYukle();
       } catch (error) {
+      
         console.error("Silme hatası", error);
       }
     }
@@ -340,6 +364,7 @@ const BasvuruYonetimi = () => {
       setDuzenlemeModu(false);
       adminVerileriYukle();
     } catch (error) {
+      
       console.error("Güncelleme hatası", error);
     }
   };
@@ -349,6 +374,7 @@ const BasvuruYonetimi = () => {
       await api.put(`/Basvurular/durum-guncelle/${id}`, { yeniDurum: yeniDurum });
       adminVerileriYukle();
     } catch (error) {
+      
       console.error("Durum güncellenemedi", error);
     }
   };
@@ -384,6 +410,7 @@ const BasvuruYonetimi = () => {
       await api.delete(`/Basvurular/${id}`);
       adminVerileriYukle();
     } catch (error) {
+      
       console.error("Silme hatası", error);
     }
   };
@@ -420,6 +447,7 @@ const BasvuruYonetimi = () => {
       setMulakatSaat('');
       adminVerileriYukle();
     } catch (error) {
+      
       console.error("Mülakat ayarlama hatası", error);
       if (error.response?.data?.message) {
         alert(`Çakışma veya Hata:\n${error.response.data.message}`);
@@ -457,13 +485,15 @@ const BasvuruYonetimi = () => {
         || (secilenDurumFiltresi === 'Beklemede' && (durumNormalize === 'bekliyor' || durumNormalize === 'beklemede'))
         || (secilenDurumFiltresi === 'Onaylandı' && (durumNormalize === 'onaylandı' || durumNormalize === 'onaylandi'))
         || (secilenDurumFiltresi === 'Reddedildi' && (durumNormalize === 'reddedildi' || durumNormalize === 'reddedildi'))
-        || (secilenDurumFiltresi === 'Mülakat Planlandı' && (durumNormalize.includes('mulakat') || durumNormalize.includes('mülakat')));
+        || (secilenDurumFiltresi === 'Mülakat Planlandı' && (durumNormalize.includes('mulakat') || durumNormalize.includes('mülakat')))
+          || (secilenDurumFiltresi === 'Mülakat Sonuçlandı' && (durumNormalize.includes('sonuçlandı') || durumNormalize.includes('sonuclandi') || basvuru.aiDurum === 'Tamamlandı'));
     
     const ilanObj = tumIlanlarAdmin.find(i => i.id === basvuru.ilanId);
     const ilanAdi = ilanObj ? ilanObj.baslik : basvuru.ilanBaslik;
     const pozisyonUyuyor = secilenPozisyonFiltresi === 'Tümü' || ilanAdi === secilenPozisyonFiltresi;
     
-    return aramaKriteriTutuyor && durumUyuyor && pozisyonUyuyor;
+    const puanUygun = !minimumPuan || (basvuru.cvPuan != null && basvuru.cvPuan >= parseInt(minimumPuan));
+    return aramaKriteriTutuyor && durumUyuyor && pozisyonUyuyor && puanUygun;
   });
 
   const toplamSayfaSayisi = Math.ceil(filtrelenmisBasvurular.length / sayfaBasinaKayit) || 1;
@@ -820,7 +850,6 @@ const BasvuruYonetimi = () => {
                       <input type="text" placeholder="Aday adı veya e-posta ile ara..." value={aramaMetni} onChange={(e) => { setAramaMetni(e.target.value); setAktifSayfa(1); }} className="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors" />
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto justify-end items-center">
-                      
                       <select value={secilenPozisyonFiltresi} onChange={(e) => { setSecilenPozisyonFiltresi(e.target.value); setAktifSayfa(1); }} className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-gray-50 border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors">
                         <option value="Tümü">Tüm Pozisyonlar</option>
                         {tumIlanlarAdmin.map(ilan => (
@@ -828,16 +857,41 @@ const BasvuruYonetimi = () => {
                         ))}
                       </select>
 
-                      <div className="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
-                        {['Tümü', 'Beklemede', 'Onaylandı', 'Reddedildi', 'Mülakat Planlandı'].map((durum) => (
-                          <button 
-                            key={durum} 
-                            onClick={() => { setSecilenDurumFiltresi(durum); setAktifSayfa(1); }} 
-                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${secilenDurumFiltresi === durum ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200'}`}
-                           >
-                            {durum}
+                      <div className="relative group z-50">
+                          <button className="flex items-center gap-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 font-bold py-2.5 px-4 rounded-xl text-sm shadow-sm transition-colors">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                            Gelişmiş Filtreler
                           </button>
-                        ))}
+                          
+                          <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 p-5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 transform origin-top-right group-hover:scale-100 scale-95">
+                              <div className="mb-5">
+                                  <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">Durum</label>
+                                  <div className="flex flex-wrap gap-2">
+                                    {['Tümü', 'Beklemede', 'Onaylandı', 'Reddedildi', 'Mülakat Bekliyor', 'Mülakat Sonuçlandı'].map((durum) => (
+                                      <button 
+                                        key={durum} 
+                                        onClick={() => { setSecilenDurumFiltresi(durum); setAktifSayfa(1); }} 
+                                        className={"px-3 py-1.5 rounded-lg text-xs font-bold transition-all " + (secilenDurumFiltresi === durum ? "bg-indigo-600 text-white shadow-md" : "bg-gray-100 text-gray-600 hover:bg-gray-200")}
+                                       >
+                                        {durum}
+                                      </button>
+                                    ))}
+                                  </div>
+                              </div>
+                              <hr className="my-4 border-gray-100" />
+                              <div className="mb-5">
+                                  <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">MİNİMUM CV SKORU</label>
+                                  <input type="number" min="0" max="100" value={minimumPuan} onChange={(e) => { setMinimumPuan(e.target.value); setAktifSayfa(1); }} className="w-full text-sm border border-gray-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all" placeholder="Örn: 80" />
+                              </div>
+                              <hr className="my-4 border-gray-100" />
+                              <div>
+                                  <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wide">YAPAY ZEKA EŞLEŞTİRME</label>
+                                  <button onClick={() => setReferansModalAcik(true)} className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md text-sm transition-all transform hover:scale-[1.02]">
+                                      <span>🌟</span>
+                                      <span>Yıldız Profil Klonla</span>
+                                  </button>
+                              </div>
+                          </div>
                       </div>
 
                       <button onClick={exceleAktar} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm flex items-center gap-2 shadow-sm transition-colors">
@@ -854,9 +908,9 @@ const BasvuruYonetimi = () => {
                           <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Ad Soyad</th>
                           <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Pozisyon</th>
                           <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">E-Posta</th>
-                          <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Durum</th>
-                          <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">CV Ön Eleme</th>
-                          <th className="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">AI Mülakat</th>
+                          <th className="px-4 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">Durum</th>
+                          <th className="px-4 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">CV Ön Eleme</th>
+                          <th className="px-4 py-3 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">AI Mülakat</th>
                           <th className="px-4 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">İşlemler</th>
                         </tr>
                       </thead>
@@ -864,144 +918,131 @@ const BasvuruYonetimi = () => {
                         {mevcutBasvurular.length > 0 ? (
                           mevcutBasvurular.map((basvuru) => {
                             const ilan = tumIlanlarAdmin.find(i => i.id === basvuru.ilanId);
-                            const limit = ilan ? (ilan.kabulLimiti || 2) : 2;
-                            const onayliSayisi = basvurular.filter(b => b.ilanId === basvuru.ilanId && b.durum?.trim().toLowerCase() === 'onaylandı').length;
-                            const limitDolu = onayliSayisi >= limit;
-                            
                             const durumLower = basvuru.durum ? basvuru.durum.trim().toLowerCase() : 'beklemede';
-                            const bekliyorMu = durumLower === 'beklemede' || durumLower === 'bekliyor';
+                            let durumGosterim = basvuru.durum || "Beklemede";
+                            if (basvuru.aiDurum === 'Tamamlandı') durumGosterim = "Mülakat Sonuçlandı";
+                            else if (durumLower.includes("onayland")) durumGosterim = "Onaylandı";
+                            else if (durumLower.includes("reddedildi")) durumGosterim = "Reddedildi";
+                            else if (durumLower.includes("mülakat") || durumLower.includes("mulakat")) durumGosterim = "Mülakat Bekliyor";
+                            else if (durumLower.includes("bekle") || durumLower.includes("bekli")) durumGosterim = "Beklemede";
+                            
+                            let durumRenk = "bg-yellow-100 text-yellow-800 border-yellow-200";
+                            if (durumGosterim === "Mülakat Sonuçlandı") durumRenk = "bg-purple-100 text-purple-800 border-purple-200";
+                            else if (durumGosterim === "Onaylandı") durumRenk = "bg-green-100 text-green-800 border-green-200";
+                            else if (durumGosterim === "Reddedildi") durumRenk = "bg-red-100 text-red-800 border-red-200";
+                            else if (durumGosterim === "Mülakat Bekliyor") durumRenk = "bg-blue-100 text-blue-800 border-blue-200";
                             
                             return (
                               <tr key={basvuru.id} className="hover:bg-indigo-50/30 transition-colors">
                                 <td className="px-4 py-3 whitespace-nowrap">
                                     <div className="flex items-center">
-                                        <div className="h-10 w-10 flex-shrink-0">
-                                            <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-700 font-bold shadow-inner">
-                                                {basvuru.adSoyad ? basvuru.adSoyad.charAt(0).toUpperCase() : '?'}
-                                            </div>
+                                        <div className="h-10 w-10 flex-shrink-0 rounded-full bg-gradient-to-tr from-indigo-100 to-purple-100 flex items-center justify-center text-indigo-700 font-black text-xl shadow-inner border border-indigo-200">
+                                            {basvuru.adSoyad ? basvuru.adSoyad.trim().charAt(0).toUpperCase() : '?'}
                                         </div>
                                         <div className="ml-4">
                                             <div className="text-sm font-bold text-gray-900">{basvuru.adSoyad}</div>
-                                            <div className="text-xs text-gray-500">{basvuru.telefon || 'Tel Yok'}</div>
                                         </div>
                                     </div>
                                 </td>
                                 <td className="px-4 py-3 whitespace-nowrap">
                                     <div className="text-sm text-gray-900 font-medium">{ilan ? ilan.baslik : "Pozisyon Bilgisi"}</div>
-                                    <div className="text-xs text-gray-500">{ilan?.departman || ''}</div>
                                 </td>
-                                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">{basvuru.eposta}</td>
-                                <td className="px-4 py-3 whitespace-nowrap">
-                                  <span className={`px-3 py-1 inline-flex text-xs font-bold rounded-full border ${durumLower === 'onaylandı' || durumLower === 'onaylandi' ? 'bg-green-500 text-white border-green-600' : durumLower === 'reddedildi' ? 'bg-red-500 text-white border-red-600' : durumLower.includes('mülakat') || durumLower.includes('mulakat') ? 'bg-purple-500 text-white border-purple-600' : 'bg-amber-500 text-white border-amber-600'}`}>
-                                    {basvuru.durum || 'Beklemede'}
-                                  </span>
+                                <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
+                                    {basvuru.eposta}
                                 </td>
-                                
-                                <td className="px-4 py-3 whitespace-nowrap">
-                                  {basvuru.aiOnElemeUygunMu === true ? (
-                                    <span className="px-2.5 py-1 inline-flex text-xs font-bold rounded-md bg-green-100 text-green-800" title={basvuru.aiOnElemeRaporu}>Uygun</span>
-                                  ) : basvuru.aiOnElemeUygunMu === false ? (
-                                    <span className="px-2.5 py-1 inline-flex text-xs font-bold rounded-md bg-red-100 text-red-800" title={basvuru.aiOnElemeRaporu}>Uygun Değil</span>
-                                  ) : (
-                                    <span className="text-xs text-gray-400 font-medium">-</span>
-                                  )}
+                                <td className="px-4 py-3 whitespace-nowrap text-center">
+                                  <span className={"px-3 py-1 inline-flex text-xs font-bold rounded-full border " + durumRenk}>{durumGosterim}</span>
                                 </td>
-
-                                <td className="px-4 py-3 whitespace-nowrap">
-                                  {basvuru.aiDurum === 'Tamamlandı' ? (
-                                    <div>
-                                      <span className="px-2.5 py-1 inline-flex text-xs font-bold rounded-md bg-indigo-100 text-indigo-800">Skor: {basvuru.aiPuan}/100</span>
-                                      <div className="text-[10px] text-gray-500 mt-1">Tamamlandı</div>
-                                    </div>
-                                  ) : basvuru.aiDurum === 'Atandı' ? (
-                                    <span className="px-2.5 py-1 inline-flex text-xs font-bold rounded-md bg-yellow-100 text-yellow-800">Bekliyor</span>
-                                  ) : (
-                                    <span className="text-xs text-gray-400 font-medium">-</span>
-                                  )}
+                                <td className="px-4 py-3 whitespace-nowrap text-center">
+                                    {basvuru.cvPuan != null || basvuru.aiOnElemeUygunMu != null ? ( 
+                                        <div className="flex flex-col items-center justify-center">
+                                            {basvuru.cvPuan != null && (
+                                                <span className={"text-sm font-black " + (basvuru.cvPuan >= 80 ? "text-green-600" : basvuru.cvPuan >= 50 ? "text-orange-500" : "text-red-600")}>{basvuru.cvPuan} Puan</span>
+                                            )}
+                                            {basvuru.aiOnElemeUygunMu === true ? (
+                                                <span className="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wide mt-1">Uygun</span>
+                                            ) : basvuru.aiOnElemeUygunMu === false ? (
+                                                <span className="text-[10px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wide mt-1">Uygun Değil</span>
+                                            ) : (
+                                                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wide mt-1">Değerlendirildi</span>
+                                            )}
+                                            {basvuru.aiOnElemeRaporu && (
+                                                <button onClick={() => alert("CV Ön Eleme Raporu:\n\n" + basvuru.aiOnElemeRaporu)} className="mt-1 text-[10px] text-indigo-600 hover:text-indigo-800 underline flex items-center gap-1 font-semibold">
+                                                    <span>📄</span> Raporu Gör
+                                                </button>
+                                            )}
+                                        </div> 
+                                    ) : <span className="text-gray-400 font-bold">-</span>}
                                 </td>
-                                
-                                {/* TEK VE BİRLEŞTİRİLMİŞ İŞLEM HÜCRESİ */}
-                                <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-medium relative dropdown-container">
-                                  
-                                  {/* 3 Nokta Butonu */}
-                                  <button 
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setAcikMenuId(acikMenuId === basvuru.id ? null : basvuru.id);
-                                    }}
-                                    className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors focus:outline-none"
-                                  >
-                                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                                      <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
-                                    </svg>
-                                  </button>
-                                
-                                  {/* Açılır Menü (Dropdown) */}
-                                  {acikMenuId === basvuru.id && (
-                                    <div className="absolute right-12 top-8 w-48 bg-white border border-gray-100 rounded-xl shadow-2xl z-50 overflow-hidden flex flex-col ring-1 ring-black ring-opacity-5">
-                                      
-                                      <button onClick={() => { cvIndir(basvuru); setAcikMenuId(null); }} className="text-left px-4 py-3 text-sm text-blue-600 hover:bg-blue-50 font-semibold transition-colors flex items-center gap-2">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                                        CV Görüntüle
+                                <td className="px-4 py-3 whitespace-nowrap text-center">
+                                    {basvuru.aiDurum === 'Tamamlandı' ? (
+                                      <div className="flex flex-col items-center justify-center">
+                                        <span className="px-2.5 py-1 inline-flex text-xs font-bold rounded-md bg-indigo-100 text-indigo-800 cursor-pointer hover:bg-indigo-200 transition-colors" onClick={() => aiAnalizGosterVeyaYap && aiAnalizGosterVeyaYap(basvuru)}>Skor: {basvuru.aiPuan}/100</span>
+                                        <div className="text-[10px] text-gray-500 mt-1 font-semibold">Tamamlandı</div>
+                                      </div>
+                                    ) : basvuru.aiDurum === 'Atandı' ? (
+                                      <span className="px-2.5 py-1 inline-flex text-xs font-bold rounded-md bg-yellow-100 text-yellow-800 cursor-pointer hover:bg-yellow-200 transition-colors" onClick={() => aiAnalizGosterVeyaYap && aiAnalizGosterVeyaYap(basvuru)}>Bekliyor</span>
+                                    ) : (
+                                      <button onClick={() => aiAnalizGosterVeyaYap && aiAnalizGosterVeyaYap(basvuru)} className="text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors border border-indigo-100 flex items-center gap-1 mx-auto">
+                                        <span>✨</span> AI Ata
                                       </button>
-
-                                      {/* ✨ İK AGENT CV ÖN ELEME BUTONU */}
-                                      <button onClick={() => aiOnElemeYap(basvuru)} className="text-left px-4 py-3 text-sm text-teal-600 hover:bg-teal-50 font-bold transition-colors border-t border-gray-50 flex items-center gap-2">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                                        ✨ CV Ön Eleme Yap
-                                      </button>
-                                
-                                      {/* ✨ İK AGENT YAPAY ZEKA ANALİZİ BUTONU */}
-                                      <button onClick={() => aiAnalizGosterVeyaYap(basvuru)} className="text-left px-4 py-3 text-sm text-indigo-600 hover:bg-indigo-50 font-bold transition-colors border-t border-gray-50 flex items-center gap-2">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                                        {basvuru.aiDurum === 'Tamamlandı' ? "✨ AI Mülakat Raporu" : basvuru.aiDurum === 'Atandı' ? "✨ Mülakat Durumu" : "✨ AI Mülakat Ata"}
-                                      </button>
-
-                                      <button onClick={() => { setIslemYapilanBasvuru(basvuru); setMulakatModalAcik(true); setAcikMenuId(null); }} className="text-left px-4 py-3 text-sm text-purple-600 hover:bg-purple-50 font-semibold transition-colors border-t border-gray-50 flex items-center gap-2">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                        Mülakat Planla
-                                      </button>
-                                
-                                      {durumLower !== 'onaylandı' && durumLower !== 'reddedildi' && (
-                                        <>
-                                          {!limitDolu ? (
-                                            <button 
-                                              onClick={() => { onaylayiSor(basvuru); setAcikMenuId(null); }}
-                                              className="text-left px-4 py-3 text-sm text-emerald-600 hover:bg-emerald-50 font-bold transition-colors border-t border-gray-50 flex items-center gap-2"
-                                            >
-                                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-                                              Onayla
-                                            </button>
-                                          ) : (
-                                            <span className="block text-left px-4 py-3 text-sm text-red-400 font-bold border-t border-gray-50 bg-red-50/30">
-                                              Kontenjan Dolu
-                                            </span>
-                                          )}
-                                        </>
-                                      )}
-                                      
-                                      {durumLower !== 'reddedildi' && durumLower !== 'onaylandı' && (
+                                    )}
+                                </td>
+                                <td className="px-4 py-3 whitespace-nowrap text-right">
+                                    <div className="relative dropdown-container inline-block text-left">
                                         <button 
-                                          onClick={() => { reddediyoSor(basvuru.id, basvuru.adSoyad); setAcikMenuId(null); }}
-                                          className="text-left px-4 py-3 text-sm text-orange-600 hover:bg-orange-50 font-bold transition-colors border-t border-gray-50 flex items-center gap-2"
-                                        >
-                                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                          Reddet
+                                            onClick={() => setAcikMenuId(acikMenuId === basvuru.id ? null : basvuru.id)} 
+                                            className="text-gray-400 hover:text-indigo-600 p-2 rounded-full hover:bg-indigo-50 transition-colors">
+                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
                                         </button>
-                                      )}
-                                
-                                      <button onClick={() => { basvuruSil(basvuru.id); setAcikMenuId(null); }} className="text-left px-4 py-3 text-sm text-red-500 hover:bg-red-50 font-semibold transition-colors border-t border-gray-50 flex items-center gap-2">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                        Başvuruyu Sil
-                                      </button>
+                                        {acikMenuId === basvuru.id && (
+                                            <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50">
+                                                <button onClick={() => { aiOnElemeYap(basvuru); setAcikMenuId(null); }} className="w-full text-left px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                                    CV Ön Eleme
+                                                </button>
+                                                <button onClick={() => { setIslemYapilanBasvuru(basvuru); setMulakatModalAcik(true); setAcikMenuId(null); }} className="w-full text-left px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                                    Mülakat Ata
+                                                </button>
+                                                {basvuru.aiDurum === 'Tamamlandı' ? (
+                                                    <button onClick={() => { aiAnalizGosterVeyaYap(basvuru); setAcikMenuId(null); }} className="w-full text-left px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2">
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                                        Mülakat Raporunu Gör
+                                                    </button>
+                                                ) : (
+                                                    <button onClick={() => { aiAnalizGosterVeyaYap(basvuru); setAcikMenuId(null); }} className="w-full text-left px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2">
+                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                                        AI Mülakat Ata
+                                                    </button>
+                                                )}
+                                                <div className="border-t border-gray-100 my-1"></div>
+                                                <button onClick={() => { if(window.confirm(basvuru.adSoyad + " adlı adayın başvurusunu onaylamak istediğinize emin misiniz?")) durumGuncelle(basvuru.id, 'Onaylandı'); setAcikMenuId(null); }} className="w-full text-left px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-50 flex items-center gap-2">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
+                                                    Onayla
+                                                </button>
+                                                <button onClick={() => { reddediyoSor(basvuru.id, basvuru.adSoyad); setAcikMenuId(null); }} className="w-full text-left px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 flex items-center gap-2">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                                    Reddet
+                                                </button>
+                                                <div className="border-t border-gray-100 my-1"></div>
+                                                <button onClick={() => { setNotAday(basvuru); setNotModalAcik(true); setAcikMenuId(null); }} className="w-full text-left px-4 py-2 text-sm font-semibold text-yellow-700 hover:bg-yellow-50 flex items-center gap-2">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
+                                                    Yönetici Yorumu Ekle
+                                                </button>
+                                                <button onClick={() => { basvuruSil(basvuru.id); setAcikMenuId(null); }} className="w-full text-left px-4 py-2 text-sm font-semibold text-gray-500 hover:text-red-700 hover:bg-red-50 flex items-center gap-2">
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                                    Başvuruyu Sil
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
-                                  )}
                                 </td>
                               </tr>
                             );
                           })
                         ) : (
-                          <tr><td colSpan="5" className="px-6 py-16 text-center text-gray-400 italic">Aradığınız kriterlere uygun başvuru bulunamadı.</td></tr>
+                          <tr><td colSpan="7" className="px-6 py-12 text-center text-gray-400 italic font-medium">Bu kriterlere uygun başvuru bulunamadı.</td></tr>
                         )}
                       </tbody>
                     </table>
@@ -1024,9 +1065,15 @@ const BasvuruYonetimi = () => {
               )}
             </div>
         </div>
+        {secilenAdayDetay && <AdayDetayDrawer secilenAdayDetay={secilenAdayDetay} setSecilenAdayDetay={setSecilenAdayDetay} />}
+          {referansModalAcik && <ReferansCvModal isOpen={referansModalAcik} onClose={() => setReferansModalAcik(false)} ilanlar={tumIlanlarAdmin} onEslestirmeTamamlandi={() => { adminVerileriYukle(); }} />}
+          {notModalAcik && notAday && (
+        <YoneticiNotlariModal isOpen={notModalAcik} onClose={() => setNotModalAcik(false)} adayId={notAday.id} adayAdSoyad={notAday.adSoyad} />
+      )}
       </main>
     </div>
   );
 };
 
 export default BasvuruYonetimi;
+

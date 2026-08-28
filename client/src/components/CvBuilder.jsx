@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import api from '../api';
 import html2pdf from 'html2pdf.js';
 
@@ -130,7 +130,7 @@ const CvBuilder = ({ isOpen, onClose, adayId, onSave }) => {
       const formData = new FormData();
       formData.append('dosya', pdfBlob, `${cvData.kisisel.adSoyad || 'Aday'}_CV.pdf`);
 
-      const uploadResponse = await fetch('https://localhost:7198/api/AdayCv/yukle', {
+      const uploadResponse = await fetch('http://localhost:5004/api/AdayCv/yukle', {
         method: 'POST',
         headers: {
           'Authorization': 'Bearer ' + token

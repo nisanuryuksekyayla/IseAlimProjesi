@@ -4,10 +4,9 @@ using System.Threading.Tasks;
 
 namespace IseAlim.API.Helpers
 {
-    // Bu interface'i, kodun diğer yerlerinde servisi kolayca çağırabilmek için kullanacağız
     public interface IEmailService
     {
-        Task SendEmailAsync(string toEmail, string subject, string body);
+        Task SendEmailAsync(string toEmail, string subject, string body, string icsContent = null);
     }
 
     public class EmailService : IEmailService
@@ -19,13 +18,13 @@ namespace IseAlim.API.Helpers
             _configuration = configuration;
         }
 
-        public async Task SendEmailAsync(string toEmail, string subject, string body)
+        public async Task SendEmailAsync(string toEmail, string subject, string body, string icsContent = null)
         {
             var smtpServer = _configuration["EmailSettings:SmtpServer"];
             var port = int.Parse(_configuration["EmailSettings:Port"] ?? "587");
             var senderEmail = _configuration["EmailSettings:SenderEmail"];
             var senderPassword = _configuration["EmailSettings:SenderPassword"];
-            var senderName = _configuration["EmailSettings:SenderName"] ?? "İşe Alım Portalı";
+            var senderName = _configuration["EmailSettings:SenderName"] ?? "Ise Alim Portali";
 
             var smtpClient = new SmtpClient(smtpServer)
             {
@@ -44,7 +43,18 @@ namespace IseAlim.API.Helpers
 
             mailMessage.To.Add(toEmail);
 
+            if (!string.IsNullOrEmpty(icsContent))
+            {
+                byte[] bytes = System.Text.Encoding.UTF8.GetBytes(icsContent);
+                var ms = new System.IO.MemoryStream(bytes);
+                var contentType = new System.Net.Mime.ContentType("text/calendar; method=REQUEST; charset=UTF-8");
+                var attachment = new Attachment(ms, contentType);
+                attachment.Name = "invite.ics";
+                mailMessage.Attachments.Add(attachment);
+            }
+
             await smtpClient.SendMailAsync(mailMessage);
         }
     }
 }
+
